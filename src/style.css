@@ -1,0 +1,137 @@
+:root {
+  --bg: #fff;
+  --fg: #141414;
+  --muted: #8a8a8a;
+  --line: #e6e6e6;
+  --gap: 10px;
+  --row-h: 260px;
+  --sidebar-w: 230px;
+  --font: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+}
+[data-theme="dark"] {
+  --bg: #0f0f0f;
+  --fg: #ececec;
+  --muted: #7d7d7d;
+  --line: #262626;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font: 15px/1.6 var(--font);
+  display: grid;
+  grid-template-columns: var(--sidebar-w) 1fr;
+  grid-template-rows: 1fr auto;
+  min-height: 100vh;
+}
+a { color: inherit; text-decoration: none; }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* ---------- sidebar ---------- */
+.sidebar {
+  grid-row: 1 / 3;
+  position: sticky; top: 0;
+  height: 100vh;
+  padding: 40px 28px;
+  overflow-y: auto;
+}
+.brand { display: block; font-size: 19px; font-weight: 600; letter-spacing: .02em; line-height: 1.25; }
+.brand span { display: block; font-weight: 400; font-size: 14px; color: var(--muted); letter-spacing: .04em; margin-top: 2px; }
+.menu-toggle { display: none; }
+nav ul { list-style: none; margin: 0; padding: 0; }
+nav .galleries { margin-top: 44px; }
+nav .pages { margin-top: 28px; }
+nav li a {
+  display: inline-block;
+  padding: 3px 0;
+  color: var(--muted);
+  transition: color .15s;
+}
+nav li a:hover, nav li a[aria-current="page"] { color: var(--fg); }
+nav .social { margin-top: 28px; }
+nav .social a { color: var(--muted); }
+nav .social a:hover { color: var(--fg); }
+
+/* ---------- main ---------- */
+main { padding: 40px 40px 40px 12px; min-width: 0; }
+main > h1 { font-size: 15px; font-weight: 400; color: var(--muted); margin: 0 0 18px; }
+.site-footer { padding: 0 40px 28px 12px; font-size: 12px; color: var(--muted); }
+
+/* Justified grid: every row is the same height, photos keep their shape and
+   the order (newest first) reads left to right. */
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
+}
+.grid::after { content: ""; flex-grow: 1e6; }
+.grid a {
+  position: relative;
+  display: block;
+  flex-grow: calc(var(--r) * 100);
+  width: calc(var(--r) * var(--row-h));
+  background: var(--c, var(--line));
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.grid a::before { content: ""; display: block; padding-bottom: calc(100% / var(--r)); }
+.grid img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: opacity .25s, transform .4s;
+}
+.grid a:hover img { opacity: .92; }
+.grid a:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+
+.empty { color: var(--muted); }
+
+/* ---------- text pages ---------- */
+.prose { max-width: 620px; }
+.prose h1 { font-size: 22px; font-weight: 500; margin: 0 0 20px; }
+.prose a { text-decoration: underline; text-underline-offset: 3px; }
+.prose img { max-width: 100%; height: auto; }
+.prose .email { font-size: 18px; margin-top: 24px; }
+.contact-form { display: grid; gap: 14px; margin-top: 32px; }
+.contact-form label { display: grid; gap: 4px; color: var(--muted); font-size: 13px; }
+.contact-form input, .contact-form textarea {
+  font: inherit; color: var(--fg); background: transparent;
+  border: 1px solid var(--line); padding: 10px 12px; border-radius: 0;
+}
+.contact-form input:focus, .contact-form textarea:focus { outline: none; border-color: var(--fg); }
+.contact-form button {
+  justify-self: start; font: inherit; cursor: pointer;
+  background: var(--fg); color: var(--bg); border: 0; padding: 10px 26px;
+}
+
+/* ---------- small screens ---------- */
+@media (max-width: 1100px) { :root { --row-h: 210px; } }
+@media (max-width: 760px) {
+  :root { --row-h: 110px; --gap: 6px; }
+  body { display: block; }
+  .sidebar {
+    position: sticky; top: 0; z-index: 10;
+    height: auto; padding: 16px 18px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+  .sidebar-top { display: flex; align-items: center; justify-content: space-between; }
+  .brand { font-size: 17px; }
+  .brand span { display: inline; margin-left: 8px; font-size: 13px; }
+  .menu-toggle {
+    display: block; font: inherit; font-size: 14px; color: var(--fg);
+    background: none; border: 0; padding: 6px 0 6px 12px; cursor: pointer;
+  }
+  nav { display: none; padding-bottom: 8px; }
+  .nav-open nav { display: block; }
+  nav .galleries { margin-top: 20px; }
+  nav .pages { margin-top: 16px; }
+  nav li a { padding: 6px 0; font-size: 17px; }
+  main { padding: 14px 10px; }
+  main > h1 { margin: 4px 4px 12px; }
+  .site-footer { padding: 8px 14px 24px; }
+}

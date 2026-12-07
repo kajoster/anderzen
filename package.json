@@ -1,0 +1,25 @@
+{
+  "name": "anderzen-portfolio",
+  "version": "1.0.0",
+  "description": "Photography portfolio built from a Jottacloud folder",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/serve.mjs",
+    "dev": "node scripts/build.mjs && node scripts/serve.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kajoster/anderzen.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kajoster/anderzen/issues"
+  },
+  "homepage": "https://github.com/kajoster/anderzen#readme",
+  "dependencies": {
+    "marked": "^18.4.0",
+    "photoswipe": "^5.4.4",
+    "sharp": "^0.35.6"
+  },
+  "private": true,
+  "type": "module"
+}

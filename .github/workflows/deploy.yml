@@ -1,0 +1,153 @@
+name: Sync photos & publish
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Check the Jottacloud folder every 30 minutes. Runs with no new photos stop early.
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild even if nothing changed
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # to save data/added.json (upload dates)
+  pages: write
+  id-token: write
+  actions: write    # to keep the schedule from being paused after 60 quiet days
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+env:
+  # Set these under Settings → Secrets and variables → Actions → Variables if yours differ.
+  RCLONE_SOURCE: ${{ vars.RCLONE_SOURCE || 'jotta:Portfolio' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.check.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install rclone
+        run: curl -fsSL https://rclone.org/install.sh | sudo bash
+
+      - name: Configure rclone
+        env:
+          RCLONE_CONF: ${{ secrets.RCLONE_CONFIG }}
+        run: |
+          if [ -z "$RCLONE_CONF" ]; then
+            echo "::error::The RCLONE_CONFIG secret is missing. See README.md, step 2."
+            exit 1
+          fi
+          mkdir -p ~/.config/rclone
+          printf '%s\n' "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
+          cp ~/.config/rclone/rclone.conf "$RUNNER_TEMP/rclone.conf.orig"
+
+      - name: Restore processed images
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache
+          key: images-${{ github.run_id }}
+          restore-keys: images-
+
+      - name: Check the Jottacloud folder for changes
+        id: check
+        run: |
+          rclone lsjson -R --files-only "$RCLONE_SOURCE" > "$RUNNER_TEMP/listing.json"
+          # Fingerprint = what is in the folder + the site's code/config (ignoring the upload-date file)
+          fp=$( (jq -c 'sort_by(.Path) | map([.Path, .Size, .ModTime])' "$RUNNER_TEMP/listing.json"; git ls-files -s | grep -v 'data/added.json$') | sha256sum | cut -c1-32)
+          echo "fingerprint=$fp" >> "$GITHUB_OUTPUT"
+          last=$(cat .cache/fingerprint 2>/dev/null || true)
+          if [ "$fp" = "$last" ] && [ "${{ github.event_name }}" != "push" ] && [ "${{ inputs.force }}" != "true" ]; then
+            echo "No changes since the last publish."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Keep the Jottacloud login fresh
+        # rclone may have refreshed the login token. If you added a SECRETS_TOKEN (see README),
+        # store the new one so the site keeps syncing without you ever logging in again.
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.SECRETS_TOKEN }}
+        run: |
+          if ! cmp -s ~/.config/rclone/rclone.conf "$RUNNER_TEMP/rclone.conf.orig"; then
+            if [ -n "$GH_TOKEN" ]; then
+              gh secret set RCLONE_CONFIG --repo "$GITHUB_REPOSITORY" < ~/.config/rclone/rclone.conf
+              echo "Saved the refreshed Jottacloud token."
+            else
+              echo "::notice::rclone refreshed the Jottacloud token, but no SECRETS_TOKEN is set to save it."
+            fi
+          fi
+
+      - name: Install dependencies
+        if: steps.check.outputs.changed == 'true'
+        run: npm ci
+
+      - id: pages
+        if: steps.check.outputs.changed == 'true'
+        uses: actions/configure-pages@v5
+
+      - name: Build site
+        if: steps.check.outputs.changed == 'true'
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: npm run build
+
+      - name: Save upload dates
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          if [ -n "$(git status --porcelain data/added.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/added.json
+            git commit -m "Update photo upload dates"
+            git pull --rebase --quiet
+            git push
+          fi
+
+      - name: Save processed images
+        if: steps.check.outputs.changed == 'true'
+        run: echo "${{ steps.check.outputs.fingerprint }}" > .cache/fingerprint
+
+      - uses: actions/cache/save@v4
+        if: steps.check.outputs.changed == 'true'
+        with:
+          path: .cache
+          key: images-${{ github.run_id }}
+
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.check.outputs.changed == 'true'
+        with:
+          path: dist
+
+      - name: Keep the schedule alive
+        # GitHub pauses scheduled workflows after 60 days without commits; re-enabling resets that.
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/deploy.yml/enable" || true
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
