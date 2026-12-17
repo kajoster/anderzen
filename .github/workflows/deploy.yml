@@ -33,9 +33,9 @@ jobs:
     outputs:
       changed: ${{ steps.check.outputs.changed }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -56,7 +56,7 @@ jobs:
           cp ~/.config/rclone/rclone.conf "$RUNNER_TEMP/rclone.conf.orig"
 
       - name: Restore processed images
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: .cache
           key: images-${{ github.run_id }}
@@ -99,7 +99,7 @@ jobs:
 
       - id: pages
         if: steps.check.outputs.changed == 'true'
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Build site
         if: steps.check.outputs.changed == 'true'
@@ -123,13 +123,13 @@ jobs:
         if: steps.check.outputs.changed == 'true'
         run: echo "${{ steps.check.outputs.fingerprint }}" > .cache/fingerprint
 
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v6
         if: steps.check.outputs.changed == 'true'
         with:
           path: .cache
           key: images-${{ github.run_id }}
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         if: steps.check.outputs.changed == 'true'
         with:
           path: dist
@@ -150,4 +150,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
