@@ -321,7 +321,7 @@ ${body}
 `;
 }
 
-function galleryHTML(title, photos, showTitle) {
+function galleryHTML(title, photos) {
   if (!photos.length) {
     return `<p class="empty">No photos yet. Put some in the Jottacloud folder and they will show up here.</p>`;
   }
@@ -336,7 +336,9 @@ function galleryHTML(title, photos, showTitle) {
       `<img src="${BASE}img/${p.id}-${mid}.webp" srcset="${srcset}" sizes="${Math.min(Math.round(ratio * 340), 1400)}px" ` +
       `width="${p.width}" height="${p.height}" alt="${esc(p.alt)}" ${i < 8 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></a>`;
   }).join('\n');
-  return `<h1${showTitle ? '' : ' class="visually-hidden"'}>${esc(title)}</h1>\n<div class="grid">\n${items}\n</div>`;
+  // The title is only for screen readers: the sidebar already shows where you are,
+  // and a visible heading would push the photos down on gallery pages.
+  return `<h1 class="visually-hidden">${esc(title)}</h1>\n<div class="grid">\n${items}\n</div>`;
 }
 
 async function pageMarkdown(name) {
@@ -369,9 +371,9 @@ async function write(rel, html) {
 await fs.rm(OUT, { recursive: true, force: true });
 await fs.mkdir(path.join(OUT, 'assets'), { recursive: true });
 
-await write('', layout({ active: 'main', photos: main, body: galleryHTML(config.mainGalleryTitle || config.title, main, false) }));
+await write('', layout({ active: 'main', photos: main, body: galleryHTML(config.mainGalleryTitle || config.title, main) }));
 for (const g of galleries) {
-  await write(g.slug, layout({ title: g.title, active: g.slug, photos: g.photos, url: `${g.slug}/`, body: galleryHTML(g.title, g.photos, true) }));
+  await write(g.slug, layout({ title: g.title, active: g.slug, photos: g.photos, url: `${g.slug}/`, body: galleryHTML(g.title, g.photos) }));
 }
 await write('info', layout({ title: 'Info', active: 'info', url: 'info/', body: `<article class="prose">${await pageMarkdown('info')}</article>` }));
 await write('contact', layout({
