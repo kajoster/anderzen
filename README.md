@@ -24,7 +24,7 @@ Portfolio/                    ← your Jottacloud folder
 - **Galleries** are listed alphabetically. A number at the start of a folder name, like `01 `, only sets the order and is not shown.
 - **The front page** shows the photos in the root of the folder. If there are none, it shows the newest photos from all galleries.
 - **Order:** newest upload first. The upload date is when the site first saw the photo in the folder, not the date in the file. When you first set the site up, the file dates are used so your existing photos keep a sensible order.
-- **Removing a photo:** delete it from the folder. **Moving** a photo to another gallery counts as a new upload, so it goes to the top.
+- **Removing a photo:** delete it from the folder. **Moving** a photo to another gallery counts as a new upload, so it goes to the top. So does renaming it in Jottacloud, except through *Renaming photos* below.
 - Files and folders whose names start with `_` or `.` are ignored, so you can keep drafts in a `_drafts` folder.
 - Supported formats: JPG, PNG, WebP, TIFF and AVIF. HEIC is not supported, so export those as JPG.
 - Alt text comes from the file name. `misty-fjord.jpg` becomes "misty fjord". Camera names like `IMG_1234` are replaced by the gallery name.
@@ -78,6 +78,21 @@ After a couple of minutes, the site is live at `https://<your-username>.github.i
 
 > GitHub Pages is free for public repositories. If you'd like the repository to stay private, Pages needs a paid GitHub plan. Your original photos never go into the repository either way. Only the resized web versions are published.
 
+## Renaming photos
+
+A photo's file name is its description on the site (its alt text), so camera names like `R0004465.jpg` are worth replacing. To rename photos without changing their order:
+
+1. Add a file `data/renames.txt` to this repository, one photo per line:
+   ```
+   R0004465.jpg -> crowd-meeting-santa
+   ```
+   The extension and the gallery folder are kept.
+2. Commit it to `main`. The **Rename photos** action renames the files in Jottacloud, moves their upload dates to the new names, removes the list and publishes the site.
+
+Lines that fail stay in the list with the reason. Photos that still have camera names are listed, with previews, in [`data/unnamed/`](data/unnamed/), which the publish action keeps up to date.
+
+A Claude Code session on this repository (also from the mobile app) can do all of this: ask it to *name the new photos*. The steps it follows are in [`CLAUDE.md`](CLAUDE.md). It suggests names for you to approve, and never touches the Jottacloud login: only the actions use it.
+
 ## Changing the site
 
 - **Name, tagline, email, Instagram, light or dark theme:** edit [`site.config.json`](site.config.json).
@@ -110,7 +125,7 @@ Then open <http://localhost:4173>.
 
 1. It lists the Jottacloud folder with rclone. If nothing changed since the last publish, it stops there, which takes a few seconds.
 2. Otherwise, it downloads **only new photos** and resizes them to four sizes. Photos it has already processed are kept in the GitHub Actions cache.
-3. It writes newly seen upload dates to `data/added.json` and commits that file. **Don't edit it by hand.**
+3. It writes newly seen upload dates to `data/added.json`, and previews of photos that still have camera names to `data/unnamed/`, and commits them. **Don't edit them by hand.**
 4. It builds plain HTML pages in `dist/` with `scripts/build.mjs` and publishes them to GitHub Pages.
 
 The lightbox is [PhotoSwipe](https://photoswipe.com) (MIT licence).

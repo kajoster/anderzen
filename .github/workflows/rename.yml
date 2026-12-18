@@ -1,0 +1,96 @@
+name: Rename photos
+
+# Renames photos in Jottacloud from data/renames.txt (see scripts/rename.mjs), keeps their
+# upload dates, then starts "Sync photos & publish". Runs when data/renames.txt is pushed to main.
+
+on:
+  push:
+    branches: [main]
+    paths: ['data/renames.txt']
+  workflow_dispatch:
+
+permissions:
+  contents: write   # to save data/added.json and data/renames.txt
+  actions: write    # to start the publish workflow afterwards
+
+# Same group as the publish workflow: the two never use the Jottacloud login at the same time.
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+env:
+  RCLONE_SOURCE: ${{ vars.RCLONE_SOURCE || 'jotta:Portfolio' }}
+
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Anything to rename?
+        id: todo
+        run: |
+          if [ -f data/renames.txt ]; then echo "run=true" >> "$GITHUB_OUTPUT"
+          else echo "Nothing to rename: data/renames.txt is not there."; fi
+
+      - uses: actions/setup-node@v7
+        if: steps.todo.outputs.run == 'true'
+        with:
+          node-version: 22
+
+      - name: Install rclone
+        if: steps.todo.outputs.run == 'true'
+        run: curl -fsSL https://rclone.org/install.sh | sudo bash
+
+      - name: Configure rclone
+        if: steps.todo.outputs.run == 'true'
+        env:
+          RCLONE_CONF: ${{ secrets.RCLONE_CONFIG }}
+        run: |
+          if [ -z "$RCLONE_CONF" ]; then
+            echo "::error::The RCLONE_CONFIG secret is missing. See README.md, step 2."
+            exit 1
+          fi
+          mkdir -p ~/.config/rclone
+          printf '%s\n' "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
+          cp ~/.config/rclone/rclone.conf "$RUNNER_TEMP/rclone.conf.orig"
+
+      - name: Rename
+        id: rename
+        if: steps.todo.outputs.run == 'true'
+        run: node scripts/rename.mjs
+
+      - name: Keep the Jottacloud login fresh
+        if: always() && steps.todo.outputs.run == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.SECRETS_TOKEN }}
+        run: |
+          if [ -f "$RUNNER_TEMP/rclone.conf.orig" ] && ! cmp -s ~/.config/rclone/rclone.conf "$RUNNER_TEMP/rclone.conf.orig"; then
+            if [ -n "$GH_TOKEN" ]; then
+              gh secret set RCLONE_CONFIG --repo "$GITHUB_REPOSITORY" < ~/.config/rclone/rclone.conf
+              echo "Saved the refreshed Jottacloud token."
+            else
+              echo "::notice::rclone refreshed the Jottacloud token, but no SECRETS_TOKEN is set to save it."
+            fi
+          fi
+
+      - name: Save upload dates and the rename list
+        # Also after a partial failure, so the photos that were renamed keep their dates.
+        if: always() && steps.todo.outputs.run == 'true'
+        run: |
+          if [ -n "$(git status --porcelain data/added.json data/renames.txt)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A data/added.json data/renames.txt
+            git commit -m "Rename photos"
+            git pull --rebase --quiet
+            git push
+          fi
+
+      - name: Publish
+        if: always() && steps.rename.outputs.renamed > 0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main

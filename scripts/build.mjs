@@ -209,6 +209,29 @@ for (const id of Object.keys(metaCache)) if (!usedIds.has(id)) delete metaCache[
 for (const f of await fs.readdir(CACHE_IMG)) if (!usedIds.has(f.split('-')[0])) await fs.rm(path.join(CACHE_IMG, f));
 await fs.writeFile(path.join(CACHE, 'meta.json'), JSON.stringify(metaCache));
 
+// Photos still under a camera name (IMG_1234 and the like) get a small preview in
+// data/unnamed/, so they can be looked at and named from the repository alone
+// (see CLAUDE.md). Only CI writes these, like the upload dates.
+if (RECORD_DATES) {
+  const UNNAMED = path.resolve(ROOT, 'data/unnamed');
+  const unnamed = allFiles
+    .filter((rel) => altFromFilename(rel, null) === null && metaCache[photoId(rel)])
+    .map((rel) => ({ file: rel, preview: `data/unnamed/${photoId(rel)}.jpg`, uploaded: nextAdded[rel] }))
+    .sort((a, b) => b.uploaded.localeCompare(a.uploaded) || a.file.localeCompare(b.file));
+  await fs.mkdir(UNNAMED, { recursive: true });
+  const keep = new Set(unnamed.map((u) => path.basename(u.preview)));
+  for (const f of await fs.readdir(UNNAMED)) if (f.endsWith('.jpg') && !keep.has(f)) await fs.rm(path.join(UNNAMED, f));
+  for (const u of unnamed) {
+    const out = path.resolve(ROOT, u.preview);
+    if (existsSync(out)) continue;
+    const m = metaCache[photoId(u.file)];
+    const src = m.widths.find((w) => w >= 960) || m.widths.at(-1);
+    await sharp(path.join(CACHE_IMG, `${photoId(u.file)}-${src}.webp`)).resize({ width: 960, withoutEnlargement: true })
+      .flatten({ background: '#fff' }).jpeg({ quality: 75, mozjpeg: true }).toFile(out);
+  }
+  await fs.writeFile(path.join(UNNAMED, 'list.json'), JSON.stringify(unnamed, null, 2) + '\n');
+}
+
 // ---------- HTML ----------
 const assetVersion = crypto.createHash('sha1')
   .update(await fs.readFile(path.join(ROOT, 'src/style.css')))
