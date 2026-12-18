@@ -105,6 +105,7 @@ jobs:
         if: steps.check.outputs.changed == 'true'
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
         run: npm run build
 
       - name: Save upload dates

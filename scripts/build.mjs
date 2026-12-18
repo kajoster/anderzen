@@ -31,6 +31,8 @@ const ADDED_FILE = path.resolve(ROOT, 'data/added.json');
 // Only CI records new upload dates, so local previews never touch data/added.json.
 const RECORD_DATES = !!process.env.CI || process.env.RECORD_DATES === '1';
 const BASE = ('/' + (process.env.BASE_PATH || '').replace(/^\/+|\/+$/g, '') + '/').replace('//', '/');
+// The site's full address, e.g. https://anderzen.fi (set by CI); needed for link previews.
+const ORIGIN = (process.env.SITE_URL || '').replace(/^(https?:\/\/[^/]+).*$/, '$1');
 
 const WIDTHS = [480, 960, 1600, 2560];
 const IMAGE_EXT = new Set(['.jpg', '.jpeg', '.png', '.webp', '.tif', '.tiff', '.avif']);
@@ -50,10 +52,15 @@ const hidden = (rel) => rel.split('/').some((part) => part.startsWith('.') || pa
 const isImage = (rel) => IMAGE_EXT.has(path.extname(rel).toLowerCase());
 
 function altFromFilename(file, fallback) {
-  const base = path.parse(file).name;
-  // Camera-style names (IMG_1234, DSC01234, _MG_..., 20240101_123456) say nothing useful.
-  if (/^(img|dsc|dscf|dscn|_mg|_dsc|pxl|p\d|r\d|l\d)[\W_]*\d+/i.test(base) || /^\d[\d_\-\s]*$/.test(base)) return fallback;
-  return base.replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim();
+  // Camera-style names (IMG_1234, DSC01234, R0013464, PXL_20241015_190614523.NIGHT,
+  // 1772207331000_R0013464, 20240101_123456) say nothing useful: drop every part that
+  // is a number, a camera code or a phone-camera tag, and fall back if nothing is left.
+  const words = path.parse(file).name.split(/[-_.\s]+/).filter((part) => part &&
+    !/^\d+$/.test(part) &&
+    !/^(img|dsc|dscf|dscn|mg|pxl|mvimg|p|r|l)\d*$/i.test(part) &&
+    !/^[a-z]{0,4}\d{3,}[a-z]?$/i.test(part) &&
+    !/^(night|portrait|pano|hdr|edit|edited|copy|mp|raw)$/i.test(part));
+  return words.length ? words.join(' ') : fallback;
 }
 
 async function readJSON(file, fallback) {
@@ -212,7 +219,19 @@ const nav = [
   ...galleries.map((g) => ({ title: g.title, href: `${BASE}${g.slug}/`, key: g.slug })),
 ];
 
-function layout({ title, active, body, description }) {
+// Link preview (Open Graph) image: the newest photo of the page as a JPEG up to 1200 px
+// wide (link previews in chat apps don't all show WebP). The files are written at the end.
+const previews = new Map();
+const previewImage = (photos) => {
+  const p = photos?.[0];
+  if (!p || !ORIGIN) return null;
+  const width = Math.min(1200, p.width);
+  previews.set(p.id, { src: p.widths.find((w) => w >= width) || p.widths.at(-1), width });
+  return { url: `${ORIGIN}${BASE}img/${p.id}-og.jpg`, width, height: Math.round(width * p.height / p.width), alt: p.alt };
+};
+
+function layout({ title, active, body, description, photos, url = '' }) {
+  const img = previewImage(photos || main);
   const fullTitle = title ? `${title} — ${config.title}` : config.title;
   const link = (n) =>
     `<li><a href="${n.href}"${n.key === active ? ' aria-current="page"' : ''}>${esc(n.title)}</a></li>`;
@@ -224,6 +243,19 @@ function layout({ title, active, body, description }) {
 <title>${esc(fullTitle)}</title>
 <meta name="description" content="${esc(description || config.description || '')}">
 <meta property="og:title" content="${esc(fullTitle)}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="${esc(config.title)}">
+<meta property="og:description" content="${esc(description || config.description || '')}">
+${ORIGIN && url !== null ? `<meta property="og:url" content="${ORIGIN}${BASE}${url}">\n<link rel="canonical" href="${ORIGIN}${BASE}${url}">` : ''}
+${img ? `<meta property="og:image" content="${img.url}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="${img.width}">
+<meta property="og:image:height" content="${img.height}">
+<meta property="og:image:alt" content="${esc(img.alt)}">
+<meta name="twitter:card" content="summary_large_image">` : ''}
+<link rel="icon" href="${BASE}assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="${BASE}assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="${BASE}assets/apple-touch-icon.png">
 <link rel="stylesheet" href="${BASE}assets/style.css?v=${assetVersion}">
 <link rel="stylesheet" href="${BASE}assets/photoswipe.css">
 </head>
@@ -300,27 +332,35 @@ async function write(rel, html) {
 await fs.rm(OUT, { recursive: true, force: true });
 await fs.mkdir(path.join(OUT, 'assets'), { recursive: true });
 
-await write('', layout({ active: 'main', body: galleryHTML(config.mainGalleryTitle || config.title, main, false) }));
+await write('', layout({ active: 'main', photos: main, body: galleryHTML(config.mainGalleryTitle || config.title, main, false) }));
 for (const g of galleries) {
-  await write(g.slug, layout({ title: g.title, active: g.slug, body: galleryHTML(g.title, g.photos, true) }));
+  await write(g.slug, layout({ title: g.title, active: g.slug, photos: g.photos, url: `${g.slug}/`, body: galleryHTML(g.title, g.photos, true) }));
 }
-await write('info', layout({ title: 'Info', active: 'info', body: `<article class="prose">${await pageMarkdown('info')}</article>` }));
+await write('info', layout({ title: 'Info', active: 'info', url: 'info/', body: `<article class="prose">${await pageMarkdown('info')}</article>` }));
 await write('contact', layout({
-  title: 'Contact', active: 'contact',
+  title: 'Contact', active: 'contact', url: 'contact/',
   body: `<article class="prose">${await pageMarkdown('contact')}${contactExtras()}</article>`,
 }));
 await fs.writeFile(path.join(OUT, '404.html'), layout({
-  title: 'Not found', active: '', body: `<article class="prose"><h1>Not found</h1><p><a href="${BASE}">Back to the gallery</a></p></article>`,
+  title: 'Not found', active: '', url: null, body: `<article class="prose"><h1>Not found</h1><p><a href="${BASE}">Back to the gallery</a></p></article>`,
 }));
 
 // Assets
 await fs.copyFile(path.join(ROOT, 'src/style.css'), path.join(OUT, 'assets/style.css'));
 await fs.copyFile(path.join(ROOT, 'src/gallery.js'), path.join(OUT, 'assets/gallery.js'));
+await fs.copyFile(path.join(ROOT, 'src/favicon.svg'), path.join(OUT, 'assets/favicon.svg'));
+// PNG versions for browsers without SVG icons and for phone home screens.
+await sharp(path.join(ROOT, 'src/favicon.svg'), { density: 300 }).resize(32, 32).png().toFile(path.join(OUT, 'assets/favicon-32.png'));
+await sharp(path.join(ROOT, 'src/favicon.svg'), { density: 300 }).resize(180, 180).png().toFile(path.join(OUT, 'assets/apple-touch-icon.png'));
 const psw = path.join(ROOT, 'node_modules/photoswipe/dist');
 for (const f of ['photoswipe.css', 'photoswipe.esm.min.js', 'photoswipe-lightbox.esm.min.js']) {
   await fs.copyFile(path.join(psw, f), path.join(OUT, 'assets', f));
 }
 await fs.cp(CACHE_IMG, path.join(OUT, 'img'), { recursive: true });
+for (const [id, { src, width }] of previews) {
+  await sharp(path.join(CACHE_IMG, `${id}-${src}.webp`)).resize({ width }).flatten({ background: '#fff' })
+    .jpeg({ quality: 82, mozjpeg: true }).toFile(path.join(OUT, 'img', `${id}-og.jpg`));
+}
 await fs.writeFile(path.join(OUT, '.nojekyll'), '');
 
 console.log(`Done: ${galleries.length} galleries, ${allFiles.length} photos (${todo.length} newly processed) -> dist/`);
