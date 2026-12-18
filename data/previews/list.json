@@ -1,208 +1,229 @@
 {
-  "galleries": [],
+  "galleries": [
+    {
+      "folder": "01 Streets",
+      "title": "Streets",
+      "photos": 10
+    },
+    {
+      "folder": "02 People",
+      "title": "People",
+      "photos": 7
+    },
+    {
+      "folder": "03 Landscapes",
+      "title": "Landscapes",
+      "photos": 8
+    },
+    {
+      "folder": "04 Nature",
+      "title": "Nature",
+      "photos": 4
+    }
+  ],
   "photos": [
     {
-      "file": "apple-tree-in-evening-light.jpg",
-      "gallery": null,
+      "file": "01 Streets/cafe-terrace-on-a-summer-street.jpg",
+      "gallery": "Streets",
       "named": true,
       "uploaded": "2026-12-18T12:32:51.127Z",
-      "preview": "data/previews/d28090e7464b.jpg"
+      "preview": "data/previews/bf04a8c92213.jpg"
     },
     {
-      "file": "cafe-terrace-on-a-summer-street.jpg",
-      "gallery": null,
+      "file": "01 Streets/carol-singers-in-santa-hats.jpg",
+      "gallery": "Streets",
       "named": true,
       "uploaded": "2026-12-18T12:32:51.127Z",
-      "preview": "data/previews/7909c0764294.jpg"
+      "preview": "data/previews/3f6f6ebd04b8.jpg"
     },
     {
-      "file": "carol-singers-in-santa-hats.jpg",
-      "gallery": null,
+      "file": "01 Streets/child-running-past-a-road-train.jpg",
+      "gallery": "Streets",
       "named": true,
       "uploaded": "2026-12-18T12:32:51.127Z",
-      "preview": "data/previews/af7f1c4be62c.jpg"
+      "preview": "data/previews/8c04a7550f0d.jpg"
     },
     {
-      "file": "child-on-a-swing-against-the-sky.jpg",
-      "gallery": null,
+      "file": "01 Streets/night-crowd-in-the-rain.jpg",
+      "gallery": "Streets",
       "named": true,
       "uploaded": "2026-12-18T12:32:51.127Z",
-      "preview": "data/previews/6c87f6e1663e.jpg"
+      "preview": "data/previews/e80187cb9282.jpg"
     },
     {
-      "file": "child-running-past-a-road-train.jpg",
-      "gallery": null,
+      "file": "01 Streets/umbrella-against-a-glowing-circle.jpg",
+      "gallery": "Streets",
       "named": true,
       "uploaded": "2026-12-18T12:32:51.127Z",
-      "preview": "data/previews/c44d9bb0b29a.jpg"
+      "preview": "data/previews/45165dbd3b43.jpg"
     },
     {
-      "file": "cyclist-and-walker-on-the-shore.jpg",
-      "gallery": null,
+      "file": "02 People/child-on-a-swing-against-the-sky.jpg",
+      "gallery": "People",
       "named": true,
       "uploaded": "2026-12-18T12:32:51.127Z",
-      "preview": "data/previews/e2071c02f7fa.jpg"
+      "preview": "data/previews/84b725d56adc.jpg"
     },
     {
-      "file": "fly-agaric-on-the-forest-floor.jpg",
-      "gallery": null,
+      "file": "02 People/cyclist-and-walker-on-the-shore.jpg",
+      "gallery": "People",
       "named": true,
       "uploaded": "2026-12-18T12:32:51.127Z",
-      "preview": "data/previews/38d88c8241ff.jpg"
+      "preview": "data/previews/81dcec99a7be.jpg"
     },
     {
-      "file": "great-tit-on-a-tree-trunk.jpg",
-      "gallery": null,
+      "file": "03 Landscapes/apple-tree-in-evening-light.jpg",
+      "gallery": "Landscapes",
       "named": true,
       "uploaded": "2026-12-18T12:32:51.127Z",
-      "preview": "data/previews/e043e1df2821.jpg"
+      "preview": "data/previews/2178245230aa.jpg"
     },
     {
-      "file": "lone-sailboat-on-a-calm-sea.jpg",
-      "gallery": null,
+      "file": "03 Landscapes/lone-sailboat-on-a-calm-sea.jpg",
+      "gallery": "Landscapes",
       "named": true,
       "uploaded": "2026-12-18T12:32:51.127Z",
-      "preview": "data/previews/5fd50df31d50.jpg"
+      "preview": "data/previews/58faedb0c186.jpg"
     },
     {
-      "file": "night-crowd-in-the-rain.jpg",
-      "gallery": null,
+      "file": "03 Landscapes/red-car-overgrown-in-the-woods.jpg",
+      "gallery": "Landscapes",
       "named": true,
       "uploaded": "2026-12-18T12:32:51.127Z",
-      "preview": "data/previews/5973a48c71ac.jpg"
+      "preview": "data/previews/86ca7c199912.jpg"
     },
     {
-      "file": "red-car-overgrown-in-the-woods.jpg",
-      "gallery": null,
+      "file": "03 Landscapes/shed-at-the-edge-of-a-field.jpg",
+      "gallery": "Landscapes",
       "named": true,
       "uploaded": "2026-12-18T12:32:51.127Z",
-      "preview": "data/previews/72803c86526b.jpg"
+      "preview": "data/previews/fef59cba9723.jpg"
     },
     {
-      "file": "shed-at-the-edge-of-a-field.jpg",
-      "gallery": null,
+      "file": "04 Nature/fly-agaric-on-the-forest-floor.jpg",
+      "gallery": "Nature",
       "named": true,
       "uploaded": "2026-12-18T12:32:51.127Z",
-      "preview": "data/previews/daa59068653d.jpg"
+      "preview": "data/previews/94cf5f8c053b.jpg"
     },
     {
-      "file": "squirrel-with-a-snack.jpg",
-      "gallery": null,
+      "file": "04 Nature/great-tit-on-a-tree-trunk.jpg",
+      "gallery": "Nature",
       "named": true,
       "uploaded": "2026-12-18T12:32:51.127Z",
-      "preview": "data/previews/7910746b9de6.jpg"
+      "preview": "data/previews/63eb742c9ac9.jpg"
     },
     {
-      "file": "umbrella-against-a-glowing-circle.jpg",
-      "gallery": null,
+      "file": "04 Nature/squirrel-with-a-snack.jpg",
+      "gallery": "Nature",
       "named": true,
       "uploaded": "2026-12-18T12:32:51.127Z",
-      "preview": "data/previews/d2740144011e.jpg"
+      "preview": "data/previews/00e7da9b36ff.jpg"
     },
     {
-      "file": "busy-city-street-corner.jpg",
-      "gallery": null,
+      "file": "01 Streets/busy-city-street-corner.jpg",
+      "gallery": "Streets",
       "named": true,
       "uploaded": "2026-12-17T22:54:53.007Z",
-      "preview": "data/previews/d69280a76aa2.jpg"
+      "preview": "data/previews/0708360fcb0a.jpg"
     },
     {
-      "file": "lone-walker-on-the-ice.jpg",
-      "gallery": null,
+      "file": "01 Streets/neon-on-a-foggy-night.jpg",
+      "gallery": "Streets",
       "named": true,
       "uploaded": "2026-12-17T22:54:53.007Z",
-      "preview": "data/previews/3fb90c20ffbc.jpg"
+      "preview": "data/previews/9a04759cd570.jpg"
     },
     {
-      "file": "neon-on-a-foggy-night.jpg",
-      "gallery": null,
+      "file": "01 Streets/winter-coats-on-a-city-street.jpg",
+      "gallery": "Streets",
       "named": true,
       "uploaded": "2026-12-17T22:54:53.007Z",
-      "preview": "data/previews/fc3c62fe19a4.jpg"
+      "preview": "data/previews/678f7bf5462f.jpg"
     },
     {
-      "file": "old-town-by-the-river.jpg",
-      "gallery": null,
+      "file": "02 People/lone-walker-on-the-ice.jpg",
+      "gallery": "People",
       "named": true,
       "uploaded": "2026-12-17T22:54:53.007Z",
-      "preview": "data/previews/f092cb9c8e81.jpg"
+      "preview": "data/previews/4d82203787f0.jpg"
     },
     {
-      "file": "winter-coats-on-a-city-street.jpg",
-      "gallery": null,
+      "file": "03 Landscapes/old-town-by-the-river.jpg",
+      "gallery": "Landscapes",
       "named": true,
       "uploaded": "2026-12-17T22:54:53.007Z",
-      "preview": "data/previews/316b2b19516a.jpg"
+      "preview": "data/previews/ff50baa6ce56.jpg"
     },
     {
-      "file": "bare-branches-and-two-figures.jpg",
-      "gallery": null,
+      "file": "01 Streets/bus-shelter-in-the-snow.jpg",
+      "gallery": "Streets",
       "named": true,
       "uploaded": "2026-12-17T14:36:54.684Z",
-      "preview": "data/previews/40866c4ad162.jpg"
+      "preview": "data/previews/49ede96238a7.jpg"
     },
     {
-      "file": "bee-and-dandelions.jpg",
-      "gallery": null,
+      "file": "01 Streets/crowd-meeting-santa.jpg",
+      "gallery": "Streets",
       "named": true,
       "uploaded": "2026-12-17T14:36:54.684Z",
-      "preview": "data/previews/1ed27359e4a1.jpg"
+      "preview": "data/previews/8dd568a07807.jpg"
     },
     {
-      "file": "benches-at-a-grey-lookout.jpg",
-      "gallery": null,
+      "file": "02 People/bare-branches-and-two-figures.jpg",
+      "gallery": "People",
       "named": true,
       "uploaded": "2026-12-17T14:36:54.684Z",
-      "preview": "data/previews/2fa5a0f573e8.jpg"
+      "preview": "data/previews/a66497ec4d22.jpg"
     },
     {
-      "file": "bus-shelter-in-the-snow.jpg",
-      "gallery": null,
+      "file": "02 People/benches-at-a-grey-lookout.jpg",
+      "gallery": "People",
       "named": true,
       "uploaded": "2026-12-17T14:36:54.684Z",
-      "preview": "data/previews/547387714fa5.jpg"
+      "preview": "data/previews/de80645340da.jpg"
     },
     {
-      "file": "crowd-meeting-santa.jpg",
-      "gallery": null,
+      "file": "02 People/ferry-passing-a-lone-figure.jpg",
+      "gallery": "People",
       "named": true,
       "uploaded": "2026-12-17T14:36:54.684Z",
-      "preview": "data/previews/b23d9f9e0c4d.jpg"
+      "preview": "data/previews/db60bd3d2fdf.jpg"
     },
     {
-      "file": "ferry-passing-a-lone-figure.jpg",
-      "gallery": null,
+      "file": "03 Landscapes/forested-mountain-valley.jpg",
+      "gallery": "Landscapes",
       "named": true,
       "uploaded": "2026-12-17T14:36:54.684Z",
-      "preview": "data/previews/2792a7beaebe.jpg"
+      "preview": "data/previews/d76d2d5944d6.jpg"
     },
     {
-      "file": "forested-mountain-valley.jpg",
-      "gallery": null,
+      "file": "03 Landscapes/lanterns-in-foggy-trees.jpg",
+      "gallery": "Landscapes",
       "named": true,
       "uploaded": "2026-12-17T14:36:54.684Z",
-      "preview": "data/previews/8f5cc30d9c9d.jpg"
+      "preview": "data/previews/7c1757f13a65.jpg"
     },
     {
-      "file": "lanterns-in-foggy-trees.jpg",
-      "gallery": null,
+      "file": "03 Landscapes/red-cabin-by-a-lake-at-night.jpg",
+      "gallery": "Landscapes",
       "named": true,
       "uploaded": "2026-12-17T14:36:54.684Z",
-      "preview": "data/previews/c00a850cad06.jpg"
+      "preview": "data/previews/b77d9054b4eb.jpg"
     },
     {
-      "file": "red-cabin-by-a-lake-at-night.jpg",
-      "gallery": null,
+      "file": "04 Nature/bee-and-dandelions.jpg",
+      "gallery": "Nature",
       "named": true,
       "uploaded": "2026-12-17T14:36:54.684Z",
-      "preview": "data/previews/544052f4fbd8.jpg"
+      "preview": "data/previews/164924f936c9.jpg"
     },
     {
-      "file": "child-in-a-cowboy-hat.jpg",
-      "gallery": null,
+      "file": "02 People/child-in-a-cowboy-hat.jpg",
+      "gallery": "People",
       "named": true,
       "uploaded": "2025-12-06T11:47:01.000Z",
-      "preview": "data/previews/4100e10a3e78.jpg"
+      "preview": "data/previews/f5df67be4e31.jpg"
     }
   ]
 }
