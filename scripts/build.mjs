@@ -117,7 +117,6 @@ async function fetchFiles(rels) {
 
 // ---------- collect galleries ----------
 const images = listing.filter((f) => isImage(f.rel));
-const mainPhotos = images.filter((f) => !f.rel.includes('/')).map((f) => f.rel);
 const folders = [...new Set(images.filter((f) => f.rel.includes('/')).map((f) => f.rel.split('/')[0]))]
   .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 
@@ -129,7 +128,7 @@ for (const folder of folders) {
   let slug = slugify(displayName(folder));
   while (usedSlugs.has(slug)) slug += '-2';
   usedSlugs.add(slug);
-  galleries.push({ title: displayName(folder), slug, files });
+  galleries.push({ folder, title: displayName(folder), slug, files });
 }
 
 // ---------- upload dates ----------
@@ -185,7 +184,11 @@ await pool(todo, 3, async (rel) => {
   try { await processPhoto(rel); } catch (err) { console.warn(`  ! skipped ${rel}: ${err.message}`); }
 });
 
-function photosFor(files, fallbackAlt) {
+// Alt text for camera-named photos: the photo's gallery, or the site title at the top level.
+const galleryOf = (rel) => galleries.find((g) => g.files.includes(rel));
+const fallbackAltFor = (rel) => galleryOf(rel)?.title || config.title;
+
+function photosFor(files) {
   return files
     .map((rel) => ({ rel, id: photoId(rel) }))
     .filter((p) => metaCache[p.id])
@@ -193,15 +196,14 @@ function photosFor(files, fallbackAlt) {
       ...p, ...metaCache[p.id],
       added: nextAdded[p.rel],
       mtime: fileInfo.get(p.rel).mtimeMs,
-      alt: altFromFilename(p.rel, fallbackAlt),
+      alt: altFromFilename(p.rel, fallbackAltFor(p.rel)),
     }))
     .sort((a, b) => b.added.localeCompare(a.added) || b.mtime - a.mtime || a.rel.localeCompare(b.rel));
 }
 
-for (const g of galleries) g.photos = photosFor(g.files, g.title);
-let main = photosFor(mainPhotos, config.title);
-// No photos in the root folder? Then the front page shows the newest from every gallery.
-if (!main.length) main = photosFor(allFiles, config.title);
+for (const g of galleries) g.photos = photosFor(g.files);
+// The front page ("Latest photos") shows every photo, from all galleries, newest first.
+const main = photosFor(allFiles);
 
 // Forget images of photos that are gone, and the downloaded originals.
 const usedIds = new Set(allFiles.map(photoId));
@@ -209,27 +211,38 @@ for (const id of Object.keys(metaCache)) if (!usedIds.has(id)) delete metaCache[
 for (const f of await fs.readdir(CACHE_IMG)) if (!usedIds.has(f.split('-')[0])) await fs.rm(path.join(CACHE_IMG, f));
 await fs.writeFile(path.join(CACHE, 'meta.json'), JSON.stringify(metaCache));
 
-// Photos still under a camera name (IMG_1234 and the like) get a small preview in
-// data/unnamed/, so they can be looked at and named from the repository alone
-// (see CLAUDE.md). Only CI writes these, like the upload dates.
+// A small preview of every photo in data/previews/, with list.json saying which gallery
+// each one is in and whether it still has a camera name (IMG_1234 and the like). This lets
+// photos be looked at, named and sorted into galleries from the repository alone (see
+// CLAUDE.md). Only CI writes these, like the upload dates.
 if (RECORD_DATES) {
-  const UNNAMED = path.resolve(ROOT, 'data/unnamed');
-  const unnamed = allFiles
-    .filter((rel) => altFromFilename(rel, null) === null && metaCache[photoId(rel)])
-    .map((rel) => ({ file: rel, preview: `data/unnamed/${photoId(rel)}.jpg`, uploaded: nextAdded[rel] }))
+  const PREVIEWS = path.resolve(ROOT, 'data/previews');
+  const photos = allFiles
+    .filter((rel) => metaCache[photoId(rel)])
+    .map((rel) => ({
+      file: rel,
+      gallery: galleryOf(rel)?.title || null,
+      named: altFromFilename(rel, null) !== null,
+      uploaded: nextAdded[rel],
+      preview: `data/previews/${photoId(rel)}.jpg`,
+    }))
     .sort((a, b) => b.uploaded.localeCompare(a.uploaded) || a.file.localeCompare(b.file));
-  await fs.mkdir(UNNAMED, { recursive: true });
-  const keep = new Set(unnamed.map((u) => path.basename(u.preview)));
-  for (const f of await fs.readdir(UNNAMED)) if (f.endsWith('.jpg') && !keep.has(f)) await fs.rm(path.join(UNNAMED, f));
-  for (const u of unnamed) {
-    const out = path.resolve(ROOT, u.preview);
+  await fs.mkdir(PREVIEWS, { recursive: true });
+  const keep = new Set(photos.map((p) => path.basename(p.preview)));
+  for (const f of await fs.readdir(PREVIEWS)) if (f.endsWith('.jpg') && !keep.has(f)) await fs.rm(path.join(PREVIEWS, f));
+  for (const p of photos) {
+    const out = path.resolve(ROOT, p.preview);
     if (existsSync(out)) continue;
-    const m = metaCache[photoId(u.file)];
-    const src = m.widths.find((w) => w >= 960) || m.widths.at(-1);
-    await sharp(path.join(CACHE_IMG, `${photoId(u.file)}-${src}.webp`)).resize({ width: 960, withoutEnlargement: true })
-      .flatten({ background: '#fff' }).jpeg({ quality: 75, mozjpeg: true }).toFile(out);
+    const m = metaCache[photoId(p.file)];
+    const src = m.widths.find((w) => w >= 640) || m.widths.at(-1);
+    await sharp(path.join(CACHE_IMG, `${photoId(p.file)}-${src}.webp`)).resize({ width: 640, withoutEnlargement: true })
+      .flatten({ background: '#fff' }).jpeg({ quality: 72, mozjpeg: true }).toFile(out);
   }
-  await fs.writeFile(path.join(UNNAMED, 'list.json'), JSON.stringify(unnamed, null, 2) + '\n');
+  const list = {
+    galleries: galleries.map((g) => ({ folder: g.folder, title: g.title, photos: g.files.length })),
+    photos,
+  };
+  await fs.writeFile(path.join(PREVIEWS, 'list.json'), JSON.stringify(list, null, 2) + '\n');
 }
 
 // ---------- HTML ----------

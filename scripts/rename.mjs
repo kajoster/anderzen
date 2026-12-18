@@ -1,13 +1,19 @@
-// Renames photos in the Jottacloud folder and keeps their upload dates, so renaming
-// a photo does not move it to the top of the site. Run by .github/workflows/rename.yml.
+// Renames photos in the Jottacloud folder and moves them between galleries, keeping
+// their upload dates, so neither moves a photo to the top of the site.
+// Run by .github/workflows/rename.yml.
 //
-// data/renames.txt, one photo per line (paths as in data/unnamed/list.json):
+// data/renames.txt, one photo per line (paths as in data/previews/list.json):
 //
-//   R0004465.jpg -> crowd meeting santa.jpg
-//   01 Winter/DSC00439.jpg -> forested mountain valley
+//   R0004465.jpg -> crowd-meeting-santa            rename, stays in its folder
+//   R0004465.jpg -> Winter/crowd-meeting-santa     rename and move to the Winter gallery
+//   R0004465.jpg -> Winter/                        move, keep the name
+//   01 Winter/DSC00439.jpg -> /                    move to the top level, keep the name
+//   01 Winter/DSC00439.jpg -> /valley              move to the top level and rename
 //
-// The new name stays in the photo's folder and keeps its extension if none is given.
-// Lines that worked are removed from the file; lines that failed stay, with the reason.
+// A gallery can be given without its number: "Winter" finds the folder "01 Winter".
+// A folder that does not exist yet is created, which makes a new gallery. The extension
+// is kept if none is given. Lines that worked are removed from the file; lines that
+// failed stay, with the reason.
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -25,6 +31,19 @@ const lines = (await fs.readFile(LIST, 'utf8')).split('\n');
 const existing = new Set(JSON.parse(rclone('lsjson', '-R', '--files-only', SOURCE)).map((f) => f.Path));
 const added = JSON.parse(await fs.readFile(ADDED, 'utf8').catch(() => '{}'));
 
+const displayName = (folder) => folder.replace(/^\d+[\s._-]+/, '').trim() || folder;
+const folderNames = () => [...new Set([...existing].filter((p) => p.includes('/')).map((p) => p.split('/')[0]))];
+
+// "Winter" -> the existing "01 Winter"; an unknown name is a new folder.
+function resolveFolder(name) {
+  const all = folderNames();
+  if (all.includes(name)) return name;
+  const key = displayName(name).toLowerCase();
+  const hits = all.filter((f) => displayName(f).toLowerCase() === key);
+  if (hits.length > 1) throw new Error(`"${name}" matches several folders: ${hits.join(', ')}`);
+  return hits[0] || name;
+}
+
 const kept = [];
 const done = [];
 const failed = [];
@@ -37,15 +56,31 @@ for (const raw of lines) {
   const sep = line.indexOf('->');
   if (sep < 0) { fail('use "old name -> new name"'); continue; }
   const from = line.slice(0, sep).trim();
-  let to = line.slice(sep + 2).trim();
+  const target = line.slice(sep + 2).trim();
   if (!existing.has(from)) { fail('no such photo in the folder'); continue; }
-  if (!to || to.includes('/') || to.includes('\\') || to.startsWith('.') || to.startsWith('_')) {
-    fail('the new name must be a plain file name (no folders, not starting with . or _)'); continue;
+
+  // Split the target into folder and name. No folder: stay put. "/..." = the top level.
+  let folder = path.posix.dirname(from) === '.' ? '' : path.posix.dirname(from);
+  let name = target;
+  if (target.includes('/')) {
+    const cut = target.lastIndexOf('/');
+    const dir = target.slice(0, cut).replace(/^\/+/, '');
+    name = target.slice(cut + 1);
+    if (!dir) folder = '';
+    else if (dir.includes('/')) { fail('galleries are one folder deep: use "Gallery/name"'); continue; }
+    else if (dir.startsWith('.') || dir === '..') { fail('folder names cannot start with "."'); continue; }
+    else {
+      try { folder = resolveFolder(dir); } catch (err) { fail(err.message); continue; }
+    }
   }
-  if (!path.extname(to) || path.extname(to).length > 5) to += path.extname(from);
-  const dir = path.posix.dirname(from);
-  to = dir === '.' ? to : `${dir}/${to}`;
-  if (to === from) { done.push(`${from} (already named so)`); continue; }
+  if (!target) { fail('no new name or folder given'); continue; }
+  if (!name) name = path.posix.basename(from);
+  if (name.includes('\\') || name.startsWith('.') || name.startsWith('_')) {
+    fail('the new name cannot start with . or _'); continue;
+  }
+  if (!path.extname(name) || path.extname(name).length > 5) name += path.extname(from);
+  const to = folder ? `${folder}/${name}` : name;
+  if (to === from) { done.push(`${from} (already there)`); continue; }
   if (existing.has(to)) { fail(`"${to}" already exists`); continue; }
 
   try {
@@ -65,7 +100,7 @@ if (kept.some((l) => l.trim() && !l.trim().startsWith('#'))) await fs.writeFile(
 else await fs.rm(LIST);
 
 const report = [
-  `### Renamed ${done.length} photo(s)`, ...done.map((d) => `- ${d}`),
+  `### Renamed or moved ${done.length} photo(s)`, ...done.map((d) => `- ${d}`),
   ...(failed.length ? ['', `### ${failed.length} failed (kept in ${LIST})`, ...failed.map((f) => `- ${f}`)] : []),
 ].join('\n');
 console.log(report);

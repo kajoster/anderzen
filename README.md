@@ -12,7 +12,7 @@ A simple, fast portfolio site that builds itself from a folder in Jottacloud.
 
 ```
 Portfolio/                    ← your Jottacloud folder
-├── sunrise.jpg               ← photos here = the front page ("Selected work")
+├── sunrise.jpg               ← photos here are only on the front page
 ├── 01 Landscapes/            ← a gallery called "Landscapes"
 │   └── fjord.jpg
 ├── 02 Portraits/             ← "Portraits", listed after Landscapes
@@ -22,9 +22,9 @@ Portfolio/                    ← your Jottacloud folder
 ```
 
 - **Galleries** are listed alphabetically. A number at the start of a folder name, like `01 `, only sets the order and is not shown.
-- **The front page** shows the photos in the root of the folder. If there are none, it shows the newest photos from all galleries.
+- **The front page** ("Latest photos") shows every photo, from all galleries and the top level, newest first.
 - **Order:** newest upload first. The upload date is when the site first saw the photo in the folder, not the date in the file. When you first set the site up, the file dates are used so your existing photos keep a sensible order.
-- **Removing a photo:** delete it from the folder. **Moving** a photo to another gallery counts as a new upload, so it goes to the top. So does renaming it in Jottacloud, except through *Renaming photos* below.
+- **Removing a photo:** delete it from the folder. **Moving** a photo to another gallery or **renaming** it in Jottacloud counts as a new upload, so it goes to the top. To avoid that, use *Renaming and moving photos* below.
 - Files and folders whose names start with `_` or `.` are ignored, so you can keep drafts in a `_drafts` folder.
 - Supported formats: JPG, PNG, WebP, TIFF and AVIF. HEIC is not supported, so export those as JPG.
 - Alt text comes from the file name. `misty-fjord.jpg` becomes "misty fjord". Camera names like `IMG_1234` are replaced by the gallery name.
@@ -78,20 +78,23 @@ After a couple of minutes, the site is live at `https://<your-username>.github.i
 
 > GitHub Pages is free for public repositories. If you'd like the repository to stay private, Pages needs a paid GitHub plan. Your original photos never go into the repository either way. Only the resized web versions are published.
 
-## Renaming photos
+## Renaming and moving photos
 
-A photo's file name is its description on the site (its alt text), so camera names like `R0004465.jpg` are worth replacing. To rename photos without changing their order:
+A photo's file name is its description on the site (its alt text), so camera names like `R0004465.jpg` are worth replacing. To rename photos or move them between galleries without changing their order:
 
 1. Add a file `data/renames.txt` to this repository, one photo per line:
    ```
-   R0004465.jpg -> crowd-meeting-santa
+   R0004465.jpg -> crowd-meeting-santa            rename, stays in its folder
+   R0004465.jpg -> Winter/crowd-meeting-santa     rename and move to the Winter gallery
+   R0004465.jpg -> Winter/                        move, keep the name
+   01 Winter/DSC00439.jpg -> /                    move to the top level, keep the name
    ```
-   The extension and the gallery folder are kept.
-2. Commit it to `main`. The **Rename photos** action renames the files in Jottacloud, moves their upload dates to the new names, removes the list and publishes the site.
+   A gallery can be given without its number: `Winter` finds `01 Winter`. A folder that doesn't exist yet becomes a new gallery. The extension is kept.
+2. Commit it to `main`. The **Rename photos** action renames and moves the files in Jottacloud, moves their upload dates along, removes the list and publishes the site.
 
-Lines that fail stay in the list with the reason. Photos that still have camera names are listed, with previews, in [`data/unnamed/`](data/unnamed/), which the publish action keeps up to date.
+Lines that fail stay in the list with the reason. Every photo has a small preview in [`data/previews/`](data/previews/), and `list.json` there says which gallery it's in and whether it still has a camera name. The publish action keeps these up to date.
 
-A Claude Code session on this repository (also from the mobile app) can do all of this: ask it to *name the new photos*. The steps it follows are in [`CLAUDE.md`](CLAUDE.md). It suggests names for you to approve, and never touches the Jottacloud login: only the actions use it.
+A Claude Code session on this repository (also from the mobile app) can do all of this: ask it to *name the new photos* or *sort the photos into galleries*. The steps it follows are in [`CLAUDE.md`](CLAUDE.md). It suggests names and galleries for you to approve, and never touches the Jottacloud login: only the actions use it.
 
 ## Changing the site
 
@@ -100,7 +103,7 @@ A Claude Code session on this repository (also from the mobile app) can do all o
   | Setting | What it does |
   | --- | --- |
   | `title`, `tagline` | Shown at the top of the sidebar |
-  | `mainGalleryTitle` | Name of the front-page gallery in the sidebar |
+  | `mainGalleryTitle` | Name of the front page (all photos) in the sidebar |
   | `theme` | `"light"` or `"dark"` |
   | `email` | Shown on the Contact page |
   | `instagram` | Your handle, for example `"anderzen"`. Adds a link in the sidebar |
@@ -125,7 +128,7 @@ Then open <http://localhost:4173>.
 
 1. It lists the Jottacloud folder with rclone. If nothing changed since the last publish, it stops there, which takes a few seconds.
 2. Otherwise, it downloads **only new photos** and resizes them to four sizes. Photos it has already processed are kept in the GitHub Actions cache.
-3. It writes newly seen upload dates to `data/added.json`, and previews of photos that still have camera names to `data/unnamed/`, and commits them. **Don't edit them by hand.**
+3. It writes newly seen upload dates to `data/added.json`, and a small preview of every photo to `data/previews/`, and commits them. **Don't edit them by hand.**
 4. It builds plain HTML pages in `dist/` with `scripts/build.mjs` and publishes them to GitHub Pages.
 
 The lightbox is [PhotoSwipe](https://photoswipe.com) (MIT licence).

@@ -69,7 +69,7 @@ jobs:
         run: |
           rclone lsjson -R --files-only "$RCLONE_SOURCE" > "$RUNNER_TEMP/listing.json"
           # Fingerprint = what is in the folder + the site's code/config (ignoring the upload-date file)
-          fp=$( (jq -c 'sort_by(.Path) | map([.Path, .Size, .ModTime])' "$RUNNER_TEMP/listing.json"; git ls-files -s | grep -v -e 'data/added.json$' -e 'data/unnamed/') | sha256sum | cut -c1-32)
+          fp=$( (jq -c 'sort_by(.Path) | map([.Path, .Size, .ModTime])' "$RUNNER_TEMP/listing.json"; git ls-files -s | grep -v -e 'data/added.json$' -e 'data/previews/') | sha256sum | cut -c1-32)
           echo "fingerprint=$fp" >> "$GITHUB_OUTPUT"
           last=$(cat .cache/fingerprint 2>/dev/null || true)
           if [ "$fp" = "$last" ] && [ "${{ github.event_name }}" != "push" ] && [ "${{ inputs.force }}" != "true" ]; then
@@ -110,13 +110,13 @@ jobs:
           SITE_URL: ${{ steps.pages.outputs.base_url }}
         run: npm run build
 
-      - name: Save upload dates and previews of unnamed photos
+      - name: Save upload dates and photo previews
         if: steps.check.outputs.changed == 'true'
         run: |
-          if [ -n "$(git status --porcelain data/added.json data/unnamed)" ]; then
+          if [ -n "$(git status --porcelain data/added.json data/previews)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A data/added.json data/unnamed
+            git add -A data/added.json data/previews
             git commit -m "Update photo upload dates"
             git pull --rebase --quiet
             git push
