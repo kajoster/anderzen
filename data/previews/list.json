@@ -6,14 +6,9 @@
       "photos": 10
     },
     {
-      "folder": "02 People",
-      "title": "People",
-      "photos": 7
-    },
-    {
       "folder": "03 Landscapes",
       "title": "Landscapes",
-      "photos": 8
+      "photos": 15
     },
     {
       "folder": "04 Nature",
@@ -58,25 +53,25 @@
       "preview": "data/previews/45165dbd3b43.jpg"
     },
     {
-      "file": "02 People/child-on-a-swing-against-the-sky.jpg",
-      "gallery": "People",
-      "named": true,
-      "uploaded": "2026-12-18T12:32:51.127Z",
-      "preview": "data/previews/84b725d56adc.jpg"
-    },
-    {
-      "file": "02 People/cyclist-and-walker-on-the-shore.jpg",
-      "gallery": "People",
-      "named": true,
-      "uploaded": "2026-12-18T12:32:51.127Z",
-      "preview": "data/previews/81dcec99a7be.jpg"
-    },
-    {
       "file": "03 Landscapes/apple-tree-in-evening-light.jpg",
       "gallery": "Landscapes",
       "named": true,
       "uploaded": "2026-12-18T12:32:51.127Z",
       "preview": "data/previews/2178245230aa.jpg"
+    },
+    {
+      "file": "03 Landscapes/child-on-a-swing-against-the-sky.jpg",
+      "gallery": "Landscapes",
+      "named": true,
+      "uploaded": "2026-12-18T12:32:51.127Z",
+      "preview": "data/previews/12a83bcae1b7.jpg"
+    },
+    {
+      "file": "03 Landscapes/cyclist-and-walker-on-the-shore.jpg",
+      "gallery": "Landscapes",
+      "named": true,
+      "uploaded": "2026-12-18T12:32:51.127Z",
+      "preview": "data/previews/43af4544cec3.jpg"
     },
     {
       "file": "03 Landscapes/lone-sailboat-on-a-calm-sea.jpg",
@@ -142,11 +137,11 @@
       "preview": "data/previews/678f7bf5462f.jpg"
     },
     {
-      "file": "02 People/lone-walker-on-the-ice.jpg",
-      "gallery": "People",
+      "file": "03 Landscapes/lone-walker-on-the-ice.jpg",
+      "gallery": "Landscapes",
       "named": true,
       "uploaded": "2026-12-17T22:54:53.007Z",
-      "preview": "data/previews/4d82203787f0.jpg"
+      "preview": "data/previews/2ccec915399b.jpg"
     },
     {
       "file": "03 Landscapes/old-town-by-the-river.jpg",
@@ -170,25 +165,25 @@
       "preview": "data/previews/8dd568a07807.jpg"
     },
     {
-      "file": "02 People/bare-branches-and-two-figures.jpg",
-      "gallery": "People",
+      "file": "03 Landscapes/bare-branches-and-two-figures.jpg",
+      "gallery": "Landscapes",
       "named": true,
       "uploaded": "2026-12-17T14:36:54.684Z",
-      "preview": "data/previews/a66497ec4d22.jpg"
+      "preview": "data/previews/0be2e8e92be1.jpg"
     },
     {
-      "file": "02 People/benches-at-a-grey-lookout.jpg",
-      "gallery": "People",
+      "file": "03 Landscapes/benches-at-a-grey-lookout.jpg",
+      "gallery": "Landscapes",
       "named": true,
       "uploaded": "2026-12-17T14:36:54.684Z",
-      "preview": "data/previews/de80645340da.jpg"
+      "preview": "data/previews/60747960efdf.jpg"
     },
     {
-      "file": "02 People/ferry-passing-a-lone-figure.jpg",
-      "gallery": "People",
+      "file": "03 Landscapes/ferry-passing-a-lone-figure.jpg",
+      "gallery": "Landscapes",
       "named": true,
       "uploaded": "2026-12-17T14:36:54.684Z",
-      "preview": "data/previews/db60bd3d2fdf.jpg"
+      "preview": "data/previews/dacd47fd34d0.jpg"
     },
     {
       "file": "03 Landscapes/forested-mountain-valley.jpg",
@@ -219,11 +214,11 @@
       "preview": "data/previews/164924f936c9.jpg"
     },
     {
-      "file": "02 People/child-in-a-cowboy-hat.jpg",
-      "gallery": "People",
+      "file": "03 Landscapes/child-in-a-cowboy-hat.jpg",
+      "gallery": "Landscapes",
       "named": true,
       "uploaded": "2025-12-06T11:47:01.000Z",
-      "preview": "data/previews/f5df67be4e31.jpg"
+      "preview": "data/previews/265eee6f3fb5.jpg"
     }
   ]
 }
