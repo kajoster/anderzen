@@ -59,7 +59,8 @@ function altFromFilename(file, fallback) {
     !/^\d+$/.test(part) &&
     !/^(img|dsc|dscf|dscn|mg|pxl|mvimg|p|r|l)\d*$/i.test(part) &&
     !/^[a-z]{0,4}\d{3,}[a-z]?$/i.test(part) &&
-    !/^(night|portrait|pano|hdr|edit|edited|copy|mp|raw)$/i.test(part));
+    // Phone tags are upper case (PXL_..._NIGHT); a lower-case "night" is a real word.
+    !/^(NIGHT|PORTRAIT|PANO|HDR|MP|RAW)$/.test(part));
   return words.length ? words.join(' ') : fallback;
 }
 
