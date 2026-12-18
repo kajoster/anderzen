@@ -1,7 +1,0 @@
-02 People/child-on-a-swing-against-the-sky.jpg -> Landscapes/
-02 People/cyclist-and-walker-on-the-shore.jpg -> Landscapes/
-02 People/lone-walker-on-the-ice.jpg -> Landscapes/
-02 People/bare-branches-and-two-figures.jpg -> Landscapes/
-02 People/benches-at-a-grey-lookout.jpg -> Landscapes/
-02 People/ferry-passing-a-lone-figure.jpg -> Landscapes/
-02 People/child-in-a-cowboy-hat.jpg -> Landscapes/
