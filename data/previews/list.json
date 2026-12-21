@@ -18,6 +18,27 @@
   ],
   "photos": [
     {
+      "file": "f11872000.jpg",
+      "gallery": null,
+      "named": false,
+      "uploaded": "2026-12-21T12:43:09.069Z",
+      "preview": "data/previews/85f043306b21.jpg"
+    },
+    {
+      "file": "f2662912.jpg",
+      "gallery": null,
+      "named": false,
+      "uploaded": "2026-12-21T12:43:09.069Z",
+      "preview": "data/previews/1dbdd2b7ebc0.jpg"
+    },
+    {
+      "file": "f3009792.jpg",
+      "gallery": null,
+      "named": false,
+      "uploaded": "2026-12-21T12:43:09.069Z",
+      "preview": "data/previews/d72480f78b31.jpg"
+    },
+    {
       "file": "01 Streets/cafe-terrace-on-a-summer-street.jpg",
       "gallery": "Streets",
       "named": true,
