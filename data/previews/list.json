@@ -3,12 +3,12 @@
     {
       "folder": "01 Streets",
       "title": "Streets",
-      "photos": 10
+      "photos": 12
     },
     {
       "folder": "03 Landscapes",
       "title": "Landscapes",
-      "photos": 15
+      "photos": 16
     },
     {
       "folder": "04 Nature",
@@ -18,25 +18,25 @@
   ],
   "photos": [
     {
-      "file": "f11872000.jpg",
-      "gallery": null,
-      "named": false,
+      "file": "01 Streets/waiting-on-a-sunlit-platform.jpg",
+      "gallery": "Streets",
+      "named": true,
       "uploaded": "2026-12-21T12:43:09.069Z",
-      "preview": "data/previews/85f043306b21.jpg"
+      "preview": "data/previews/9765590d417e.jpg"
     },
     {
-      "file": "f2662912.jpg",
-      "gallery": null,
-      "named": false,
+      "file": "01 Streets/walking-the-dog-in-autumn-sun.jpg",
+      "gallery": "Streets",
+      "named": true,
       "uploaded": "2026-12-21T12:43:09.069Z",
-      "preview": "data/previews/1dbdd2b7ebc0.jpg"
+      "preview": "data/previews/94748fabe922.jpg"
     },
     {
-      "file": "f3009792.jpg",
-      "gallery": null,
-      "named": false,
+      "file": "03 Landscapes/autumn-trees-reflected-in-a-pond.jpg",
+      "gallery": "Landscapes",
+      "named": true,
       "uploaded": "2026-12-21T12:43:09.069Z",
-      "preview": "data/previews/d72480f78b31.jpg"
+      "preview": "data/previews/e678d8745506.jpg"
     },
     {
       "file": "01 Streets/cafe-terrace-on-a-summer-street.jpg",
