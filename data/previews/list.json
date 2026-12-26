@@ -8,7 +8,7 @@
     {
       "folder": "03 Landscapes",
       "title": "Landscapes",
-      "photos": 16
+      "photos": 18
     },
     {
       "folder": "04 Nature",
@@ -18,18 +18,18 @@
   ],
   "photos": [
     {
-      "file": "DSC05177.jpg",
-      "gallery": null,
-      "named": false,
+      "file": "03 Landscapes/heather-and-christmas-lights-on-a-garden-path.jpg",
+      "gallery": "Landscapes",
+      "named": true,
       "uploaded": "2026-12-26T10:07:48.698Z",
-      "preview": "data/previews/26b90f4fdc26.jpg"
+      "preview": "data/previews/8c4011273c02.jpg"
     },
     {
-      "file": "R0016773.jpg",
-      "gallery": null,
-      "named": false,
+      "file": "03 Landscapes/child-watching-ducks-at-the-pond.jpg",
+      "gallery": "Landscapes",
+      "named": true,
       "uploaded": "2026-12-24T10:46:33.821Z",
-      "preview": "data/previews/291d5c2a6b4e.jpg"
+      "preview": "data/previews/116ceeb2054c.jpg"
     },
     {
       "file": "01 Streets/waiting-on-a-sunlit-platform.jpg",
